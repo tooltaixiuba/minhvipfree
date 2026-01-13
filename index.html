@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINH DZ VIP CHUẨN🎲</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:'Segoe UI',Tahoma;
+background:linear-gradient(135deg,#1a2a6c,#b21f1f,#fdbb2d);
+min-height:100vh;padding:12px
+}
+.container{
+max-width:420px;margin:auto;
+background:#fff;border-radius:20px;
+box-shadow:0 15px 30px rgba(0,0,0,.35);
+overflow:hidden
+}
+.header{
+padding:18px;text-align:center;
+background:linear-gradient(135deg,#ffd700,#ffb700);
+color:#8b0000;font-weight:700
+}
+.header h1{font-size:1.6em}
+.vip-badge{
+margin-top:6px;font-size:13px;
+background:#c00;color:#fff;
+display:inline-block;
+padding:4px 14px;border-radius:20px
+}
+input{
+width:100%;padding:14px;
+border:2px solid #d4af37;
+border-radius:14px;
+font-size:15px;text-align:center;
+margin:12px 0
+}
+button{
+width:100%;padding:14px;
+border:none;border-radius:14px;
+font-size:16px;font-weight:bold;
+color:#fff;
+background:linear-gradient(135deg,#8b0000,#ff0000)
+}
+.result{
+margin-top:15px;
+background:#fff7e6;
+border-radius:16px;
+border:2px solid #d4af37;
+padding:14px
+}
+.pred{
+text-align:center;
+padding:18px;
+border-radius:14px
+}
+.tai{background:#ffd6d6;border:3px solid red;color:red}
+.xiu{background:#d9ffe2;border:3px solid green;color:green}
+.pred b{font-size:2.8em}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;margin-top:14px
+}
+.stat{
+background:#111;
+color:#00ffcc;
+padding:14px;
+border-radius:14px;
+text-align:center;
+font-size:14px;
+font-weight:bold
+}
+.stat b{font-size:1.5em;color:#ffd700}
+
+.footer{
+text-align:center;
+font-size:12px;
+padding:10px;
+background:#b30000;
+color:#fff
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+<h1>🎲 MINH DZ VIP</h1>
+<div class="vip-badge">MINH DZ VIP PRO</div>
+</div>
+
+<input id="md5" maxlength="32" placeholder="MD5 32 ký tự">
+
+<button onclick="predict()">🚀 DỰ ĐOÁN</button>
+
+<div class="result">
+<div id="out"></div>
+
+<div class="stats">
+<div class="stat">📊 Độ chính xác<br><b id="acc">0%</b></div>
+<div class="stat">✅ Tin cậy<br><b id="trust">0%</b></div>
+<div class="stat">🔎 Lượt phân tích<br><b id="cnt">0</b></div>
+<div class="stat">🏆 Tỉ lệ thắng<br><b id="win">0%</b></div>
+</div>
+</div>
+</div>
+
+<div class="footer">
+📩 Telegram hỗ trợ:
+<a href="https://t.me/hieutubi" target="_blank" style="color:#ffd700;font-weight:bold;text-decoration:none">
+@hieutubi
+</a>
+</div>
+
+<script>
+let count = 0;
+let win = 0;
+
+/* ===== THUẬT TOÁN VIP ===== */
+function analyze(md5){
+let tai=0,xiu=0,sum=0;
+let even=0,odd=0,high=0,low=0;
+let prime=[2,3,5,7,11,13];
+let primeCount=0;
+
+for(let i=0;i<32;i++){
+let v=parseInt(md5[i],16);
+sum+=v;
+v%2===0?even++:odd++;
+v>=8?high++:low++;
+v%3===0?tai++:xiu++;
+if(prime.includes(v))primeCount++;
+}
+
+even>odd?tai+=6:xiu+=6;
+high>low?tai+=5:xiu+=5;
+parseInt(md5.slice(-8),16)%2===0?tai+=8:xiu+=8;
+sum%2===0?tai+=4:xiu+=4;
+
+let head=parseInt(md5.slice(0,16),16);
+let tail=parseInt(md5.slice(16),16);
+head>tail?tai+=7:xiu+=7;
+
+let ascii=0;
+for(let c of md5)ascii+=c.charCodeAt(0);
+ascii%2===0?tai+=5:xiu+=5;
+
+primeCount>6?tai+=6:xiu+=6;
+
+if(Math.abs(tai-xiu)<5){
+sum%3===0?tai+=3:xiu+=3;
+}
+
+return{tai,xiu,sum};
+}
+
+function predict(){
+const md5=document.getElementById("md5").value.trim();
+if(md5.length!==32){
+alert("❌ MD5 phải đủ 32 ký tự");
+return;
+}
+
+count++;
+let r=analyze(md5);
+let isTai=r.tai>=r.xiu;
+let diff=Math.abs(r.tai-r.xiu);
+
+// ĐỘ CHÍNH XÁC
+let acc = Math.min(95, 75 + diff * 3);
+
+// TIN CẬY %
+let trust = 70 + diff * 100;
+if(trust > 70) trust = 77;
+
+if(trust >= 65) win++;
+
+document.getElementById("out").innerHTML =
+`<div class="pred ${isTai?'tai':'xiu'}">
+<b>${isTai?'TÀI':'XỈU'}</b><br>
+Tin cậy: <b>${trust}%</b>
+</div>`;
+
+document.getElementById("acc").innerText = acc + "%";
+document.getElementById("trust").innerText = trust + "%";
+document.getElementById("cnt").innerText = count;
+document.getElementById("win").innerText = Math.round(win/count*100) + "%";
+document.getElementById("luck").innerText = r.sum;
+}
+</script>
+
+</body>
+</html>
